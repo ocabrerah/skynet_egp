@@ -1,0 +1,107 @@
+# Entorno local reproducible. Solo frontend y gateway se publican en loopback.
+x-entorno: &entorno
+  DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-skynet_egp}
+  DB_USER: ${DB_USER:-postgres}
+  DB_PASSWORD: ${DB_PASSWORD:-postgres}
+  JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET en .env}
+  INTERNAL_KEY: ${INTERNAL_KEY:?Configure INTERNAL_KEY en .env}
+  MS_SEGURIDAD_URL: http://ms-seguridad:8081
+  MS_CLIENTES_URL: http://ms-clientes:8082
+  MS_VISITAS_URL: http://ms-visitas:8083
+  MS_REPORTES_URL: http://ms-reportes:8084
+  FRONTEND_URL: http://localhost:5173
+  CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-skynet_egp}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Configure DB_PASSWORD en .env}
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+      - ./database/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  ms-seguridad:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+      args: {MODULE: ms-seguridad}
+    environment:
+      <<: *entorno
+      PORT: 8081
+    depends_on:
+      postgres: {condition: service_healthy}
+  ms-clientes:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+      args: {MODULE: ms-clientes}
+    environment:
+      <<: *entorno
+      PORT: 8082
+    depends_on:
+      postgres: {condition: service_healthy}
+  ms-visitas:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+      args: {MODULE: ms-visitas}
+    environment:
+      <<: *entorno
+      PORT: 8083
+      EVIDENCIAS_DIR: /app/storage/evidencias
+    volumes:
+      - evidencias:/app/storage/evidencias
+    depends_on:
+      postgres: {condition: service_healthy}
+  ms-reportes:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+      args: {MODULE: ms-reportes}
+    environment:
+      <<: *entorno
+      PORT: 8084
+      MAIL_ENABLED: ${MAIL_ENABLED:-false}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_AUTH: ${MAIL_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-reportes@skynet.com.gt}
+      MAIL_CC: ${MAIL_CC:-supervisor@skynet.com.gt}
+    depends_on:
+      ms-seguridad: {condition: service_started}
+  api-gateway:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+      args: {MODULE: api-gateway}
+    environment:
+      <<: *entorno
+      PORT: 8080
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      - ms-seguridad
+      - ms-clientes
+      - ms-visitas
+      - ms-reportes
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+    ports:
+      - '127.0.0.1:5173:80'
+    depends_on:
+      - api-gateway
+volumes:
+  datos-postgres:
+  evidencias:

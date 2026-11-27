@@ -1,0 +1,58 @@
+stages: [compilar, integrar]
+
+backend:
+  stage: compilar
+  image: maven:3.9.9-eclipse-temurin-17
+  variables:
+    MAVEN_OPTS: '-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository'
+  cache:
+    key: maven-skynet
+    paths: [.m2/repository/]
+  script:
+    - mvn -B -f backend/pom.xml clean verify
+  artifacts:
+    expire_in: 7 days
+    paths:
+      - backend/*/target/*-1.0.0.jar
+    reports:
+      junit: backend/*/target/surefire-reports/TEST-*.xml
+
+frontend:
+  stage: compilar
+  image: node:20.19.0-alpine
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    expire_in: 7 days
+    paths: [frontend/dist/]
+
+integracion:
+  stage: integrar
+  image: eclipse-temurin:17-jdk-jammy
+  needs:
+    - job: backend
+      artifacts: true
+    - job: frontend
+      artifacts: false
+  services:
+    - name: postgres:16-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: skynet_egp
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: ci-only-not-production
+    PGPASSWORD: ci-only-not-production
+    JWT_SECRET: ci-only-jwt-secret-at-least-32-bytes-for-skynet-2026
+    INTERNAL_KEY: ci-only-internal-key
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends curl postgresql-client
+    - for intento in $(seq 1 90); do pg_isready -h postgres -U postgres -d skynet_egp && break; sleep 2; done
+    - pg_isready -h postgres -U postgres -d skynet_egp
+  script:
+    - bash scripts/smoke-ci.sh
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths: [ci-logs/]

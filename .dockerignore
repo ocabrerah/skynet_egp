@@ -1,0 +1,9 @@
+**/node_modules
+**/target
+**/dist
+backend/binarios
+docs/img
+.git
+.env
+storage
+backups

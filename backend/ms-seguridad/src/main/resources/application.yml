@@ -1,0 +1,47 @@
+server:
+  port: ${PORT:8081}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: ms-seguridad
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/skynet_egp}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 10000
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: America/Guatemala
+        format_sql: false
+  jackson:
+    time-zone: America/Guatemala
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:SkyNet-EGP-2026-clave-de-desarrollo-segura-para-HS256!}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  internal:
+    key: ${INTERNAL_KEY:skynet-internal-key-2026}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

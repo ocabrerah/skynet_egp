@@ -1,0 +1,49 @@
+server:
+  port: ${PORT:8084}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: ms-reportes
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+            required: ${MAIL_STARTTLS:false}
+  jackson:
+    time-zone: America/Guatemala
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:SkyNet-EGP-2026-clave-de-desarrollo-segura-para-HS256!}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  internal:
+    key: ${INTERNAL_KEY:skynet-internal-key-2026}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+  servicios:
+    seguridad: ${MS_SEGURIDAD_URL:http://localhost:8081}
+    clientes: ${MS_CLIENTES_URL:http://localhost:8082}
+    visitas: ${MS_VISITAS_URL:http://localhost:8083}
+  correo:
+    habilitado: ${MAIL_ENABLED:false}
+    remitente: ${MAIL_FROM:reportes@skynet.com.gt}
+    nombre-remitente: ${MAIL_FROM_NAME:SkyNet S.A.}
+    copia-supervision: ${MAIL_CC:supervisor@skynet.com.gt}
+
+# El chequeo de salud no debe depender del servidor SMTP (RF-19)
+management:
+  health:
+    mail:
+      enabled: false

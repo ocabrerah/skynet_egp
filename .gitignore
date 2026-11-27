@@ -1,0 +1,14 @@
+**/node_modules/
+**/target/
+**/dist/
+backend/binarios/
+.env
+.env.*
+!.env.example
+**/*.log
+storage/
+backups/
+*.dump
+.DS_Store
+.m2/
+ci-logs/

@@ -1,0 +1,59 @@
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns:
+              - "http://localhost:5173"
+              - "http://127.0.0.1:5173"
+              - "${FRONTEND_URL:http://localhost:5173}"
+            allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+            allowedHeaders: ["Authorization", "Content-Type", "Accept", "X-Requested-With"]
+            exposedHeaders: ["Content-Disposition"]
+            allowCredentials: true
+            maxAge: 3600
+      routes:
+        - id: ms-seguridad
+          uri: ${MS_SEGURIDAD_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/auth/**,/api/usuarios/**,/api/roles/**,/api/permisos/**,/api/auditoria/**,/api/parametros/**,/api/configuracion/**
+        - id: ms-clientes
+          uri: ${MS_CLIENTES_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/clientes/**,/api/tipos-cliente/**
+        - id: ms-visitas
+          uri: ${MS_VISITAS_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/visitas/**,/api/dashboard/**,/api/tipos-visita/**,/api/estados-visita/**,/api/evidencias/**
+        - id: ms-reportes
+          uri: ${MS_REPORTES_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/reportes/**
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:SkyNet-EGP-2026-clave-de-desarrollo-segura-para-HS256!}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,gateway
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
