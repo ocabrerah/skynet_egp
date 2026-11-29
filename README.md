@@ -15,14 +15,6 @@ Aplicación de gestión con cinco servicios Java 17/Spring Boot, frontend React 
 
 Alternativa Docker: copie .env.example a .env, cambie sus claves y ejecute docker compose up -d --build. Los volúmenes conservan base y evidencias; no use down -v si quiere conservar datos.
 
-## Documentación
-
-- docs/01_Manual_Usuario.md: uso de la nueva interfaz.
-- docs/02_Manual_Instalacion.md: instalación nativa, Windows, Compose, respaldo y diagnóstico.
-- docs/04_GitLab.md: publicación del repo, Runner, CI, base efímera y ejecución persistente.
-- docs/03_Informe_Pruebas.md: resultados y limitaciones de esta revisión.
-- docs/05_Cambios.md: archivos modificados y alcance.
-
 ## Cuentas de demostración
 
 admin / Admin2026!, supervisor / Super2026!, tecnico1 / Tecnico2026!. Cambiar antes de uso real. El login no publica estas cuentas.
