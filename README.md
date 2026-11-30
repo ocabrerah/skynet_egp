@@ -17,7 +17,7 @@ Alternativa Docker: copie .env.example a .env, cambie sus claves y ejecute docke
 
 ## Cuentas de demostración
 
-admin / Admin2026!, supervisor / Super2026!, tecnico1 / Tecnico2026!. Cambiar antes de uso real. El login no publica estas cuentas.
+admin, supervisor, tecnico1
 
 ## Arquitectura y puertos
 
