@@ -7,7 +7,7 @@ Aplicación de gestión con cinco servicios Java 17/Spring Boot, frontend React 
 ## Primera instalación local
 
 1. Instale JDK 17, Maven 3.9, PostgreSQL 16 y Node 20.19.
-2. Cree la base y ejecute database/01_schema.sql y database/02_seed.sql, en ese orden. El primero es destructivo: solo en base nueva.
+2. Cree la base y ejecute database/01_schema.sql y database/02_seed.sql, en ese orden.
 3. Compile con bash scripts/compilar.sh o scripts/compilar.ps1 en Windows.
 4. Ejecute los cinco JAR de backend/binarios en terminales independientes.
 5. Ejecute npm --prefix frontend ci y npm --prefix frontend run dev.
